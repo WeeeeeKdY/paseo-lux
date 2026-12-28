@@ -16,6 +16,21 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts"
   },
+  "keywords": [
+    "paseo",
+    "paseo-plugin",
+    "lux",
+    "lux-code",
+    "acp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WeeeeeKdY/paseo-lux.git"
+  },
+  "homepage": "https://github.com/WeeeeeKdY/paseo-lux",
+  "bugs": {
+    "url": "https://github.com/WeeeeeKdY/paseo-lux/issues"
+  },
   "devDependencies": {
     "@getpaseo/plugin": "0.16.1",
     "@types/node": "^22.0.0",
