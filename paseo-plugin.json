@@ -1,0 +1,16 @@
+{
+  "id": "lux",
+  "name": "Lux",
+  "description": "Lux (lux-code) as an agent provider",
+  "icon": "assets/icon.png",
+  "media": [],
+  "translations": {
+    "zh-CN": {
+      "name": "Lux",
+      "description": "把 Lux（lux-code）接入 Paseo，作为 agent provider"
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.16.0"
+  }
+}
