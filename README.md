@@ -30,8 +30,8 @@ connection:
    attached with `lux attach` sees, so both clients share them.
 2. **Otherwise** spawn `lux-acp` (stdio ACP) per session. Nothing else has to be running.
 
-`GET /api/...` health lives on serve; the provider reports which path it is on through its
-`status` diagnostic.
+The provider's `status` diagnostic says which path it took (serve's host:port, or the
+`lux-acp` binary it found).
 
 ## Files
 
