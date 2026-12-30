@@ -14,15 +14,20 @@ starting a session. Paseo reads models and credentials from Lux's own configurat
 
 ## How it works
 
-Paseo starts `lux-acp` for each session. It speaks Agent Client Protocol over stdio and drives
-the Lux engine underneath, so nothing else has to be running: no `lux serve` daemon and no
-terminal session.
+Two ways in, picked automatically on each connection:
 
-Models, thinking levels and modes come from what `lux-acp` reports for the workspace, and
-permission requests appear as Paseo permission prompts.
+- When a `lux serve` is running on the same machine (discovered through its `serve.json`), the
+  provider connects to it. Paseo's sessions then live in serve, so they are the same sessions a
+  terminal attached with `lux attach` or anything else on serve sees.
+- Otherwise Paseo starts `lux-acp` for each session. It speaks Agent Client Protocol over stdio
+  and drives the Lux engine underneath, so nothing else has to be running.
+
+Models, thinking levels and modes come from what the connected Lux reports for the workspace,
+and permission requests appear as Paseo permission prompts.
 
 ## Limits
 
 - Requires `lux-acp` on the daemon host; the provider is unavailable until it resolves.
-- A session running in the Lux terminal is not attached or shown here. Sessions Paseo starts
-  are new Lux sessions, stored by Lux in its usual session directory.
+- Without a running `lux serve`, a session opened in the Lux terminal is not attached or shown
+  here; with one, the two share sessions but only one client at a time can own the write side
+  through serve's queue.

@@ -22,19 +22,16 @@ Requires Paseo 0.16 or later.
 
 ## How it works
 
-The plugin registers one provider, `lux`, backed by Lux's stdio ACP entry point:
+The plugin registers one provider, `lux`, with an ACP connector that picks a transport per
+connection:
 
-```ts
-runAcpProvider({
-  id: "lux",
-  label: "Lux",
-  icon: "assets/lux.svg",
-  command: ["lux-acp"],
-});
-```
+1. **A running `lux serve`** (read from `<agentDir>/serve.json`, pid checked): connect to its
+   `/acp` WebSocket. Paseo's sessions are then held by serve — the same sessions a terminal
+   attached with `lux attach` sees, so both clients share them.
+2. **Otherwise** spawn `lux-acp` (stdio ACP) per session. Nothing else has to be running.
 
-Paseo launches `lux-acp` per session and handles the ACP conversation. Nothing else needs to be
-running — no `lux serve`, no terminal session.
+`GET /api/...` health lives on serve; the provider reports which path it is on through its
+`status` diagnostic.
 
 ## Files
 
@@ -42,7 +39,7 @@ running — no `lux serve`, no terminal session.
 | --- | --- |
 | `paseo-plugin.json` | manifest: id `lux`, display name, icon, requirements |
 | `index.server.ts` | `contribute(server)` → `server.registerProvider(...)` |
-| `server/provider.ts` | the provider registration and the `lux-acp` command |
+| `server/provider.ts` | provider registration, serve discovery, the ACP connector |
 | `assets/icon.png` | plugin icon (512×512) |
 | `assets/lux.svg` | provider icon, vector, `currentColor` |
 | `tests/provider.test.ts` | checks the registration, the icon contract and the manifest |
