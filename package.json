@@ -1,6 +1,6 @@
 {
   "name": "@weeeeekdy/paseo-lux",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lux (lux-code) agent provider plugin for Paseo",
   "license": "MIT",
   "type": "module",
