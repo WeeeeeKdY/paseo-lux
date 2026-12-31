@@ -22,6 +22,8 @@ export interface ServeInfo {
   host: string;
   port: number;
   acpUrl: string;
+  /** 本机凭证（`lux serve` 写进 serve.json，0600）—— 除 /health 外所有接口都要它 */
+  token?: string;
 }
 
 function isAlive(pid: number): boolean {
@@ -78,6 +80,7 @@ export function findServe(): ServeInfo | null {
           typeof parsed.acpUrl === "string" && parsed.acpUrl
             ? parsed.acpUrl
             : `ws://${host}:${parsed.port}/acp`,
+        ...(typeof parsed.token === "string" && parsed.token ? { token: parsed.token } : {}),
       };
     } catch {
       continue;
@@ -108,8 +111,10 @@ export function resolveLuxAcp(): string | null {
  * ACP over the serve's `/acp` WebSocket. Text frames carry JSON-RPC messages. The
  * client writes `initialize` before the socket is open, so queue until then.
  */
-function openServeStream(url: string): AcpStream {
-  const ws = new WebSocket(url);
+function openServeStream(url: string, token?: string): AcpStream {
+  // 凭证走 `?token=`（WS 握手没有 Authorization 头可用）
+  const withToken = token ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : url;
+  const ws = new WebSocket(withToken);
   const queue: string[] = [];
   let connected = false;
   let closeWhenOpen = false;
@@ -228,7 +233,7 @@ function spawnLuxAcp(): AcpStream {
  */
 export const connectLux: AcpConnector = () => {
   const serve = findServe();
-  if (serve) return openServeStream(serve.acpUrl);
+  if (serve) return openServeStream(serve.acpUrl, serve.token);
   return spawnLuxAcp();
 };
 

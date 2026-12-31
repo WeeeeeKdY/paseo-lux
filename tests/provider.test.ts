@@ -51,6 +51,12 @@ test("finds a running lux serve and ignores a stale serve.json", () => {
     acpUrl: "ws://127.0.0.1:8790/acp",
   });
 
+  // 授权（P0-05 / 复审 §5.3）：serve.json 里的本机凭证要读出来带上，
+  // 否则 PR 13 之后这条 WS 连接会被 401 拒。
+  const withToken = agentDir({ pid: process.pid, port: 8790, host: "127.0.0.1", token: "tok-abc" });
+  process.env.LUX_CODING_AGENT_DIR = withToken;
+  assert.equal(findServe()?.token, "tok-abc");
+
   // A pid that is gone: the daemon crashed and left the file behind.
   process.env.LUX_CODING_AGENT_DIR = agentDir({ pid: 2147483647, port: 8790 });
   assert.equal(findServe(), null);
